@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useAnaliseStore } from '@/stores/analiseStore';
 import NavBar from '@/components/NavBar.vue';
@@ -8,6 +8,9 @@ import { RouterLink } from 'vue-router';
 
 const analiseStore = useAnaliseStore();
 const { historico, carregando, erro } = storeToRefs(analiseStore);
+
+const termoBusca = ref('');
+const ordenacao = ref<'recente' | 'antiga'>('recente');
 
 // Formata a data para uma leitura mais fácil
 function formatarData(dataString: string) {
@@ -19,6 +22,25 @@ function formatarData(dataString: string) {
     minute: '2-digit'
   });
 }
+
+const historicoFiltrado = computed(() => {
+  let itens = [...(historico.value || [])];
+
+  if (termoBusca.value.trim()) {
+    const termo = termoBusca.value.toLowerCase().trim();
+    itens = itens.filter(item =>
+      item.contexto && item.contexto.toLowerCase().includes(termo)
+    );
+  }
+
+  itens.sort((a, b) => {
+    const dataA = new Date(a.dataCriacao).getTime();
+    const dataB = new Date(b.dataCriacao).getTime();
+    return ordenacao.value === 'recente' ? dataB - dataA : dataA - dataB;
+  });
+
+  return itens;
+});
 
 // Busca o histórico quando o componente é montado na tela
 onMounted(() => {
@@ -53,26 +75,69 @@ onMounted(() => {
           <p class="mt-1 text-sm sm:text-base">{{ erro }}</p>
         </div>
 
-        <div v-else-if="historico.length > 0" class="space-y-3 sm:space-y-4">
-          <div v-for="item in historico" :key="item.id">
-            <RouterLink :to="{ name: 'detalhe-analise', params: { id: item.id } }" class="block group">
-              <div class="p-4 sm:p-5 bg-white rounded-xl shadow-sm hover:shadow-md hover:border-blue-400 border border-gray-200 transition-all duration-200 active:scale-[0.99]">
-                <div class="flex items-start sm:items-center justify-between gap-3">
-                  <p class="text-base sm:text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors break-words flex-1">
-                    {{ item.contexto }}
-                  </p>
-                  <svg class="h-5 w-5 text-gray-400 group-hover:text-blue-600 flex-shrink-0 mt-0.5 sm:mt-0 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-                <div class="flex items-center text-xs sm:text-sm text-gray-400 mt-2.5 space-x-1.5">
-                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span>Criada em: {{ formatarData(item.dataCriacao) }}</span>
-                </div>
+        <div v-else-if="historico.length > 0">
+          <!-- Barra de Busca e Ordenação -->
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-5">
+            <div class="relative flex-1 max-w-md">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
               </div>
-            </RouterLink>
+              <input
+                v-model="termoBusca"
+                type="text"
+                placeholder="Buscar pelo objetivo da análise..."
+                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all shadow-xs"
+              />
+            </div>
+
+            <div class="flex items-center space-x-2 text-sm text-gray-600 self-end sm:self-auto">
+              <label for="ordenacao" class="text-xs sm:text-sm font-medium text-gray-500">Ordenar:</label>
+              <select
+                id="ordenacao"
+                v-model="ordenacao"
+                class="border border-gray-300 rounded-lg py-1.5 px-3 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all shadow-xs"
+              >
+                <option value="recente">Mais recentes primeiro</option>
+                <option value="antiga">Mais antigas primeiro</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Lista de Análises -->
+          <div v-if="historicoFiltrado.length > 0" class="space-y-3 sm:space-y-4">
+            <div v-for="item in historicoFiltrado" :key="item.id">
+              <RouterLink :to="{ name: 'detalhe-analise', params: { id: item.id } }" class="block group">
+                <div class="p-4 sm:p-5 bg-white rounded-xl shadow-sm hover:shadow-md hover:border-blue-400 border border-gray-200 transition-all duration-200 active:scale-[0.99]">
+                  <div class="flex items-start sm:items-center justify-between gap-3">
+                    <p class="text-base sm:text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors break-words flex-1">
+                      {{ item.contexto }}
+                    </p>
+                    <svg class="h-5 w-5 text-gray-400 group-hover:text-blue-600 flex-shrink-0 mt-0.5 sm:mt-0 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                  <div class="flex items-center text-xs sm:text-sm text-gray-400 mt-2.5 space-x-1.5">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Criada em: {{ formatarData(item.dataCriacao) }}</span>
+                  </div>
+                </div>
+              </RouterLink>
+            </div>
+          </div>
+
+          <!-- Estado de Busca Sem Resultados -->
+          <div v-else class="text-center p-8 bg-white rounded-xl shadow-sm border border-gray-200">
+            <p class="text-gray-600 font-medium">Nenhuma análise encontrada para "{{ termoBusca }}"</p>
+            <button
+              @click="termoBusca = ''"
+              class="mt-3 text-sm text-blue-600 hover:text-blue-800 underline"
+            >
+              Limpar busca
+            </button>
           </div>
         </div>
 

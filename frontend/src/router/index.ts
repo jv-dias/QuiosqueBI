@@ -49,16 +49,20 @@ const router = createRouter({
 // Navigation Guard
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
-  const isAuthenticated = authStore.isAuthenticated;
+  const isTokenValid = authStore.isTokenValid();
 
   const authRoutes = ['login', 'register'];
 
   // Verifica se a rota para a qual o usuário está indo (o 'to') exige autenticação
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    // Se a rota exige login e o usuário NÃO está logado, vai para o login.
-    next({ name: 'login' });
-  } else if (authRoutes.includes(to.name as string) && isAuthenticated) {
-    // Se a rota é de login/registro E o usuário JÁ ESTÁ logado...
+  if (to.meta.requiresAuth) {
+    if (!isTokenValid) {
+      authStore.clearAuth(); // limpa estado se token expirou
+      next({ name: 'login' });
+    } else {
+      next();
+    }
+  } else if (authRoutes.includes(to.name as string) && isTokenValid) {
+    // Se a rota é de login/registro E o usuário JÁ ESTÁ logado com token válido...
     // ...redireciona para a página inicial (ou para o histórico).
     next({ name: 'home' }); 
   } else {

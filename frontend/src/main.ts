@@ -31,11 +31,26 @@ use([
 
 import App from './App.vue'
 import router from './router'
+import axios from 'axios'
+import { useAuthStore } from './stores/authStore'
 
 const app = createApp(App)
 
 app.component('v-chart', ECharts)
 app.use(createPinia())
 app.use(router)
+
+// Configuração do Interceptor Global do Axios
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      // Token expirado ou inválido
+      const authStore = useAuthStore();
+      authStore.logout(); // Limpa o estado e redireciona para o login
+    }
+    return Promise.reject(error);
+  }
+);
 
 app.mount('#app')

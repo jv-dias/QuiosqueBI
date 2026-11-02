@@ -1,19 +1,23 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import UploadForm from '@/components/UploadForm.vue';
 import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
+import CardsKpiResumo from '@/components/cards/CardsKpiResumo.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
 import { useAnaliseStore } from '@/stores/analiseStore';
 
 const analiseStore = useAnaliseStore();
 const { resultados, carregando, erro } = storeToRefs(analiseStore);
+const modoVisualizacao = ref<'grade' | 'lista'>('grade');
 
 function mapChartType(tipoApi: string): string {
   switch (tipoApi?.toLowerCase()) {
     case 'barras': return 'bar';
     case 'linha': return 'line';
     case 'pizza': return 'pie';
+    case 'funil': return 'funil';
     default: return 'bar';
   }
 }
@@ -35,7 +39,7 @@ function mapChartType(tipoApi: string): string {
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           
           <div class="lg:col-span-1">
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200 sticky top-6">
               <h2 class="text-lg sm:text-xl font-bold mb-4 text-gray-800 flex items-center">
                 <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -62,12 +66,77 @@ function mapChartType(tipoApi: string): string {
               <p class="mt-1 text-sm sm:text-base">{{ erro }}</p>
             </div>
 
-            <div v-else-if="resultados.length > 0" class="space-y-6 sm:space-y-8">
-              <div v-for="(resultado, index) in resultados" :key="index" class="p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200">
-                <GraficoAnalise 
-                  :titulo="resultado.titulo" 
-                  :tipo="mapChartType(resultado.tipoGrafico)"
-                  :dados="resultado.dados" />
+            <div v-else-if="resultados.length > 0" class="space-y-6">
+              <!-- Cards de KPIs resumindo a análise -->
+              <CardsKpiResumo :resultados="resultados" />
+
+              <!-- Barra de Controles: Título e Alternador de Layout -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
+                <h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center">
+                  <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                  </svg>
+                  Resultados da Análise ({{ resultados.length }})
+                </h3>
+
+                <div class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 self-start sm:self-auto">
+                  <button
+                    type="button"
+                    @click="modoVisualizacao = 'grade'"
+                    :class="[
+                      'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
+                      modoVisualizacao === 'grade'
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                    ]"
+                  >
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    Grade
+                  </button>
+                  <button
+                    type="button"
+                    @click="modoVisualizacao = 'lista'"
+                    :class="[
+                      'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
+                      modoVisualizacao === 'lista'
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                    ]"
+                  >
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    Lista
+                  </button>
+                </div>
+              </div>
+
+              <!-- Grade ou Lista dos Gráficos -->
+              <div
+                :class="[
+                  modoVisualizacao === 'grade'
+                    ? 'grid grid-cols-1 xl:grid-cols-2 gap-5'
+                    : 'space-y-6'
+                ]"
+              >
+                <div
+                  v-for="(resultado, index) in resultados"
+                  :key="index"
+                  :class="[
+                    'p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200/90 transition-shadow hover:shadow-md',
+                    modoVisualizacao === 'grade' && mapChartType(resultado.tipoGrafico) === 'line'
+                      ? 'xl:col-span-2'
+                      : 'xl:col-span-1'
+                  ]"
+                >
+                  <GraficoAnalise 
+                    :titulo="resultado.titulo" 
+                    :tipo="mapChartType(resultado.tipoGrafico)"
+                    :dados="resultado.dados" />
+                </div>
               </div>
             </div>
             

@@ -3,7 +3,6 @@ import { ref, onMounted, computed } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import axios from 'axios';
 import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
-import CardsKpiResumo from '@/components/cards/CardsKpiResumo.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
 
@@ -125,9 +124,6 @@ onMounted(async () => {
             <strong class="text-gray-800">Objetivo:</strong> "{{ analise.contexto }}"
           </p>
         </div>
-
-        <!-- Cards de Resumo / KPIs -->
-        <CardsKpiResumo :resultados="resultadosParseados" />
 
         <!-- Barra de Controles: Título da Seção e Alternador de Layout -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">

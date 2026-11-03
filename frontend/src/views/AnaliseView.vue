@@ -3,7 +3,6 @@ import { ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import UploadForm from '@/components/UploadForm.vue';
 import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
-import CardsKpiResumo from '@/components/cards/CardsKpiResumo.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
 import { useAnaliseStore } from '@/stores/analiseStore';
@@ -67,9 +66,6 @@ function mapChartType(tipoApi: string): string {
             </div>
 
             <div v-else-if="resultados.length > 0" class="space-y-6">
-              <!-- Cards de KPIs resumindo a análise -->
-              <CardsKpiResumo :resultados="resultados" />
-
               <!-- Barra de Controles: Título e Alternador de Layout -->
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
                 <h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center">

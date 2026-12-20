@@ -45,6 +45,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value);
 
+  function isTokenValid() {
+    if (!token.value) return false;
+    if (!user.value || !(user.value as any).exp) return true;
+    return (user.value as any).exp > Math.floor(Date.now() / 1000);
+  }
+
   const userFirstName = computed(() => {
     // Acessa a propriedade usando a chave correta e completa
     const fullName = user.value?.["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"];
@@ -67,8 +73,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function logout() {
+  function clearAuth() {
     updateUserState(null);
+  }
+
+  function logout() {
+    clearAuth();
     router.push('/login');
   }
 
@@ -101,10 +111,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     isAuthenticated,
+    isTokenValid,
     userFirstName,
     error,
     login,
     logout,
+    clearAuth,
     registrar,
     clearError
   };

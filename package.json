@@ -1,0 +1,12 @@
+{
+  "name": "quiosquebi-frontend-parent",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev:frontend",
+    "dev:backend": "npm --prefix frontend run dev:backend",
+    "build": "npm --prefix frontend run build",
+    "type-check": "npm --prefix frontend run type-check"
+  }
+}

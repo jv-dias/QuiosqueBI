@@ -9,7 +9,9 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "run-p dev:frontend dev:backend",
+    "dev:frontend": "vite",
+    "dev:backend": "dotnet watch --non-interactive --project ../../QuiosqueBI-Backend/QuiosqueBI.API/QuiosqueBI.API.csproj --launch-profile http",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",

@@ -12,6 +12,7 @@ const route = useRoute();
 const analise = ref<any>(null);
 const carregando = ref(true);
 const erro = ref<string | null>(null);
+const modoVisualizacao = ref<'grade' | 'lista'>('grade');
 
 const resultadosParseados = computed(() => {
   if (analise.value && analise.value.resultadosJson) {
@@ -23,7 +24,6 @@ const resultadosParseados = computed(() => {
           titulo: resultado.Titulo,
           tipoGrafico: resultado.TipoGrafico,
           dados: (resultado.Dados || []).map((pontoDoGrafico: any) => {
-
             let categoriaFormatada = pontoDoGrafico.Categoria;
 
             if (typeof categoriaFormatada === 'string' && categoriaFormatada.includes('T')) {
@@ -51,6 +51,7 @@ function mapChartType(tipoApi: string): string {
     case 'barras': return 'bar';
     case 'linha': return 'line';
     case 'pizza': return 'pie';
+    case 'funil': return 'funil';
     default: return 'bar';
   }
 }
@@ -111,19 +112,80 @@ onMounted(async () => {
 
       <!-- Detalhes e Gráficos -->
       <div v-else-if="analise">
-        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
-          <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Relatório Salvo</span>
-          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 mb-2">Detalhes da Análise</h1>
+        <!-- Cabeçalho do Relatório -->
+        <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+              Relatório Salvo
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Detalhes da Análise</h1>
           <p class="text-sm sm:text-base text-gray-600 leading-relaxed break-words">
             <strong class="text-gray-800">Objetivo:</strong> "{{ analise.contexto }}"
           </p>
         </div>
 
-        <div class="space-y-6 sm:space-y-8">
+        <!-- Barra de Controles: Título da Seção e Alternador de Layout -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+            </svg>
+            Gráficos e Visualizações ({{ resultadosParseados.length }})
+          </h2>
+
+          <div class="inline-flex rounded-lg border border-gray-200 bg-white p-1 shadow-sm self-start sm:self-auto">
+            <button
+              type="button"
+              @click="modoVisualizacao = 'grade'"
+              :class="[
+                'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
+                modoVisualizacao === 'grade'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ]"
+            >
+              <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              Grade (Dashboard)
+            </button>
+            <button
+              type="button"
+              @click="modoVisualizacao = 'lista'"
+              :class="[
+                'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
+                modoVisualizacao === 'lista'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ]"
+            >
+              <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              Lista (Expandido)
+            </button>
+          </div>
+        </div>
+
+        <!-- Grade ou Lista de Gráficos -->
+        <div
+          :class="[
+            modoVisualizacao === 'grade'
+              ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6'
+              : 'space-y-6 sm:space-y-8'
+          ]"
+        >
           <div
             v-for="(resultado, index) in resultadosParseados"
             :key="index"
-            class="p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200"
+            :class="[
+              'p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200/90 transition-shadow hover:shadow-md',
+              modoVisualizacao === 'grade' && mapChartType(resultado.tipoGrafico) === 'line'
+                ? 'lg:col-span-2'
+                : 'lg:col-span-1'
+            ]"
           >
             <GraficoAnalise
               :titulo="resultado.titulo"

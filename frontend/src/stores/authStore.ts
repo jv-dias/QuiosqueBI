@@ -9,16 +9,31 @@ interface AuthPayload {
   password: string;
 }
 
-interface DecodedToken {
-  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": string;
-  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress": string;
+export interface RegisterPayload {
+  nome: string;
+  sobrenome: string;
+  email: string;
+  password: string;
 }
 
-// Usar a variável de ambiente VITE_API_URL definida no arquivo .env correspondente ao ambiente
+interface DecodedToken {
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"?: string;
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"?: string;
+  exp?: number;
+}
+
+interface ErroApiResposta {
+  message?: string;
+}
+
+interface RespostaLogin {
+  token: string;
+}
+
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(localStorage.getItem('token') || null);
+  const token = ref<string | null>(localStorage.getItem('token') || null);
   const user = ref<DecodedToken | null>(null);
   const error = ref<string | null>(null);
 
@@ -28,9 +43,9 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('token', newToken);
       axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
       try {
-        user.value = jwtDecode(newToken);
-      } catch (error) {
-        console.error("Erro ao decodificar o token:", error);
+        user.value = jwtDecode<DecodedToken>(newToken);
+      } catch (err) {
+        console.error('Erro ao decodificar o token:', err);
         user.value = null;
       }
     } else {
@@ -40,20 +55,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  // Inicializa o estado quando a store é criada
   updateUserState(token.value);
 
-  const isAuthenticated = computed(() => !!token.value);
+  const isAuthenticated = computed(() => isTokenValid());
 
-  function isTokenValid() {
-    if (!token.value) return false;
-    if (!user.value || !(user.value as any).exp) return true;
-    return (user.value as any).exp > Math.floor(Date.now() / 1000);
+  function isTokenValid(): boolean {
+    if (!token.value || !user.value || typeof user.value.exp !== 'number') {
+      return false;
+    }
+    return user.value.exp > Math.floor(Date.now() / 1000);
   }
 
   const userFirstName = computed(() => {
-    // Acessa a propriedade usando a chave correta e completa
-    const fullName = user.value?.["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"];
+    const fullName = user.value?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
     if (fullName) {
       return fullName.split('-')[0];
     }
@@ -63,13 +77,18 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(payload: AuthPayload) {
     error.value = null;
     try {
-      console.log(`Tentando login em: ${API_BASE_URL}/auth/login`);
-      const response = await axios.post(`${API_BASE_URL}/auth/login`, payload);
+      const response = await axios.post<RespostaLogin>(`${API_BASE_URL}/auth/login`, payload);
       updateUserState(response.data.token);
       await router.push('/historico');
-    } catch (e: any) {
-      console.error("Falha no login:", e);
-      error.value = e.message || "Erro desconhecido durante login";
+    } catch (e: unknown) {
+      console.error('Falha no login:', e);
+      if (axios.isAxiosError<ErroApiResposta>(e)) {
+        error.value = e.response?.data?.message || e.message || 'Erro desconhecido durante login';
+      } else if (e instanceof Error) {
+        error.value = e.message || 'Erro desconhecido durante login';
+      } else {
+        error.value = 'Erro desconhecido durante login';
+      }
     }
   }
 
@@ -82,25 +101,28 @@ export const useAuthStore = defineStore('auth', () => {
     router.push('/login');
   }
 
-  async function registrar(payload: any) {
+  async function registrar(payload: RegisterPayload) {
     error.value = null;
     try {
-      console.log(`Tentando registrar em: ${API_BASE_URL}/auth/register`);
       await axios.post(`${API_BASE_URL}/auth/register`, payload, {
         headers: {
           'Content-Type': 'application/json'
         }
       });
-      alert("Usuário registrado com sucesso! Por favor, faça o login.");
+      alert('Usuário registrado com sucesso! Por favor, faça o login.');
       await router.push('/login');
-    } catch (e: any) {
-      console.error("Falha no registro:", e);
-
-      // Verificar especificamente o erro de email duplicado
-      if (e.response && e.response.status === 409) {
-        error.value = "Este email já está cadastrado. Por favor, tente outro email ou faça login.";
+    } catch (e: unknown) {
+      console.error('Falha no registro:', e);
+      if (axios.isAxiosError<ErroApiResposta>(e)) {
+        if (e.response?.status === 409) {
+          error.value = 'Este email já está cadastrado. Por favor, tente outro email ou faça login.';
+        } else {
+          error.value = e.response?.data?.message || e.message || 'Erro desconhecido durante o registro';
+        }
+      } else if (e instanceof Error) {
+        error.value = e.message || 'Erro desconhecido durante o registro';
       } else {
-        error.value = e.response?.data?.message || e.message || "Erro desconhecido durante o registro";
+        error.value = 'Erro desconhecido durante o registro';
       }
     }
   }

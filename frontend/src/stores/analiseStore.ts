@@ -1,9 +1,9 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import axios from 'axios'
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+import axios from 'axios';
 
-interface DadosGrafico {
-  categoria: string;
+export interface DadosGrafico {
+  categoria: string | number;
   valor: number;
 }
 
@@ -13,79 +13,92 @@ export interface ResultadoGrafico {
   dados: DadosGrafico[];
 }
 
-interface AnaliseSugeridaDebug {
-    titulo_grafico: string;
-    tipo_grafico: string;
-    indice_dimensao: number;
-    indice_metrica: number;
+export interface AnaliseSalvaResumo {
+  id: number;
+  contexto: string;
+  dataCriacao: string;
+  resultadosJson: string;
 }
 
-export interface DebugInfo {
-    cabecalhosDoArquivo: string[];
-    dadosBrutosDoArquivo: Record<string, any>[]; // Array de objetos dinâmicos
-    planoDaIA: AnaliseSugeridaDebug[];
+interface RespostaUploadAnalise {
+  resultados: ResultadoGrafico[];
 }
 
-// Usar a variável de ambiente VITE_API_URL definida no arquivo .env correspondente ao ambiente
+interface ErroApiPayload {
+  message?: string;
+}
+
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
+function extrairMensagemErro(e: unknown, padrao: string): string {
+  if (axios.isAxiosError<ErroApiPayload | string>(e)) {
+    const data = e.response?.data;
+    if (typeof data === 'string' && data.trim()) {
+      return data;
+    }
+    if (data && typeof data === 'object' && typeof data.message === 'string') {
+      return data.message;
+    }
+    return e.message || padrao;
+  }
+  if (e instanceof Error) {
+    return e.message || padrao;
+  }
+  return padrao;
+}
+
 export const useAnaliseStore = defineStore('analise', () => {
-  const resultados = ref<ResultadoGrafico[]>([])
-  const debugInfo = ref<DebugInfo | null>(null)
-  const carregando = ref(false)
-  const erro = ref<string | null>(null)
-  const carregandoDebug = ref(false);
+  const resultados = ref<ResultadoGrafico[]>([]);
+  const historico = ref<AnaliseSalvaResumo[]>([]);
+  const analiseAtual = ref<AnaliseSalvaResumo | null>(null);
+  const carregando = ref(false);
+  const erro = ref<string | null>(null);
 
   async function analisarArquivo(formData: FormData) {
-    carregando.value = true
-    erro.value = null
-    resultados.value = []
-    try {
-      const response = await axios.post<any>(`${API_BASE_URL}/analise/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-
-      resultados.value = response.data.resultados;
-
-    } catch (e: any) {
-      erro.value = e.response?.data || e.message || 'Ocorreu um erro desconhecido.';
-      console.error(e)
-    } finally {
-      carregando.value = false
-    }
-  }
-
-  async function obterDadosDepuracao(formData: FormData) {
-    carregandoDebug.value = true;
+    carregando.value = true;
     erro.value = null;
-    debugInfo.value = null;
-
+    resultados.value = [];
     try {
-      const response = await axios.post<DebugInfo>(`${API_BASE_URL}/analise/debug`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-
-      debugInfo.value = response.data;
-
-    } catch (e: any) {
-      erro.value = e.response?.data || e.message || 'Ocorreu um erro desconhecido ao obter dados de depuração.';
+      const response = await axios.post<RespostaUploadAnalise>(
+        `${API_BASE_URL}/analise/upload`,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+      resultados.value = response.data.resultados ?? [];
+    } catch (e: unknown) {
+      erro.value = extrairMensagemErro(e, 'Ocorreu um erro desconhecido.');
       console.error(e);
     } finally {
-      carregandoDebug.value = false;
+      carregando.value = false;
     }
   }
-
-  const historico = ref<any[]>([]);
 
   async function buscarHistorico() {
     carregando.value = true;
     erro.value = null;
     try {
-      const response = await axios.get(`${API_BASE_URL}/analise/historico`);
-      historico.value = response.data;
-    } catch (e: any) {
-      erro.value = e.response?.data || e.message || 'Ocorreu um erro ao buscar o histórico.';
+      const response = await axios.get<AnaliseSalvaResumo[]>(`${API_BASE_URL}/analise/historico`);
+      historico.value = response.data ?? [];
+    } catch (e: unknown) {
+      erro.value = extrairMensagemErro(e, 'Ocorreu um erro ao buscar o histórico.');
       console.error(e);
+    } finally {
+      carregando.value = false;
+    }
+  }
+
+  async function obterAnalisePorId(id: string | number): Promise<AnaliseSalvaResumo | null> {
+    carregando.value = true;
+    erro.value = null;
+    analiseAtual.value = null;
+    try {
+      const response = await axios.get<AnaliseSalvaResumo>(`${API_BASE_URL}/analise/historico/${id}`);
+      analiseAtual.value = response.data;
+      return response.data;
+    } catch (e: unknown) {
+      erro.value = extrairMensagemErro(e, 'Análise não encontrada ou erro ao buscar os dados.');
+      console.error(e);
+      return null;
     } finally {
       carregando.value = false;
     }
@@ -93,13 +106,12 @@ export const useAnaliseStore = defineStore('analise', () => {
 
   return {
     resultados,
+    historico,
+    analiseAtual,
     carregando,
     erro,
-    debugInfo,
-    carregandoDebug,
     analisarArquivo,
-    obterDadosDepuracao,
-    historico,
-    buscarHistorico
-  }
-})
+    buscarHistorico,
+    obterAnalisePorId
+  };
+});

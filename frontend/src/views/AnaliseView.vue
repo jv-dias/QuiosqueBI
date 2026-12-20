@@ -6,20 +6,11 @@ import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
 import { useAnaliseStore } from '@/stores/analiseStore';
+import { mapChartType } from '@/utils/chartUtils';
 
 const analiseStore = useAnaliseStore();
 const { resultados, carregando, erro } = storeToRefs(analiseStore);
 const modoVisualizacao = ref<'grade' | 'lista'>('grade');
-
-function mapChartType(tipoApi: string): string {
-  switch (tipoApi?.toLowerCase()) {
-    case 'barras': return 'bar';
-    case 'linha': return 'line';
-    case 'pizza': return 'pie';
-    case 'funil': return 'funil';
-    default: return 'bar';
-  }
-}
 </script>
 
 <template>
@@ -67,7 +58,7 @@ function mapChartType(tipoApi: string): string {
 
             <div v-else-if="resultados.length > 0" class="space-y-6">
               <!-- Barra de Controles: Título e Alternador de Layout -->
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                 <h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center">
                   <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
@@ -83,7 +74,7 @@ function mapChartType(tipoApi: string): string {
                     :class="[
                       'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
                       modoVisualizacao === 'grade'
-                        ? 'bg-blue-600 text-white shadow-xs'
+                        ? 'bg-blue-600 text-white shadow-sm'
                         : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                     ]"
                   >
@@ -98,7 +89,7 @@ function mapChartType(tipoApi: string): string {
                     :class="[
                       'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
                       modoVisualizacao === 'lista'
-                        ? 'bg-blue-600 text-white shadow-xs'
+                        ? 'bg-blue-600 text-white shadow-sm'
                         : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                     ]"
                   >

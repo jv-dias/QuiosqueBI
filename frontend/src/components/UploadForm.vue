@@ -118,7 +118,7 @@ async function handleSubmit() {
             'w-full flex justify-center items-center py-3 px-4 rounded-xl shadow-sm text-base font-semibold text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500',
             carregando || !arquivo || !contexto.trim()
               ? 'bg-blue-300 cursor-not-allowed'
-              : 'bg-blue-600 hover:bg-blue-700 active:scale-98 shadow-md hover:shadow-lg'
+              : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98] shadow-md hover:shadow-lg'
           ]"
         >
           <svg

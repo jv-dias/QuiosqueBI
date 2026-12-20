@@ -1,79 +1,76 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import axios from 'axios';
+import { storeToRefs } from 'pinia';
 import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
+import { useAnaliseStore, type ResultadoGrafico } from '@/stores/analiseStore';
+import { mapChartType } from '@/utils/chartUtils';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+interface PontoGraficoApi {
+  Categoria?: string | number | null;
+  Valor?: number;
+}
+
+interface ResultadoGraficoApi {
+  Titulo?: string;
+  TipoGrafico?: string;
+  Dados?: PontoGraficoApi[];
+}
 
 const route = useRoute();
-const analise = ref<any>(null);
-const carregando = ref(true);
-const erro = ref<string | null>(null);
+const analiseStore = useAnaliseStore();
+const { analiseAtual: analise, carregando, erro: erroStore } = storeToRefs(analiseStore);
+
+const erroLocal = ref<string | null>(null);
 const modoVisualizacao = ref<'grade' | 'lista'>('grade');
 
-const resultadosParseados = computed(() => {
-  if (analise.value && analise.value.resultadosJson) {
-    try {
-      const resultadosComPascalCase = JSON.parse(analise.value.resultadosJson);
-
-      return resultadosComPascalCase.map((resultado: any) => {
-        return {
-          titulo: resultado.Titulo,
-          tipoGrafico: resultado.TipoGrafico,
-          dados: (resultado.Dados || []).map((pontoDoGrafico: any) => {
-            let categoriaFormatada = pontoDoGrafico.Categoria;
-
-            if (typeof categoriaFormatada === 'string' && categoriaFormatada.includes('T')) {
-              categoriaFormatada = categoriaFormatada.split('T')[0];
-            }
-
-            return {
-              categoria: categoriaFormatada,
-              valor: pontoDoGrafico.Valor
-            };
-          })
-        };
-      });
-    } catch (e) {
-      erro.value = "Erro ao processar os dados dos resultados.";
-      console.error("Erro no JSON.parse ou no mapeamento:", e);
-      return [];
-    }
+const parseResultado = computed<{ itens: ResultadoGrafico[]; erroParse: string | null }>(() => {
+  if (!analise.value?.resultadosJson) {
+    return { itens: [], erroParse: null };
   }
-  return [];
+
+  try {
+    const lista = JSON.parse(analise.value.resultadosJson) as ResultadoGraficoApi[];
+    if (!Array.isArray(lista)) {
+      return { itens: [], erroParse: 'Formato inválido dos dados da análise.' };
+    }
+
+    const itens: ResultadoGrafico[] = lista.map((resultado) => ({
+      titulo: resultado.Titulo ?? 'Gráfico de Análise',
+      tipoGrafico: resultado.TipoGrafico ?? 'barras',
+      dados: (resultado.Dados ?? []).map((ponto) => {
+        let categoria: string | number = ponto.Categoria ?? '';
+        if (typeof categoria === 'string' && categoria.includes('T')) {
+          categoria = categoria.split('T')[0];
+        }
+        return {
+          categoria,
+          valor: Number(ponto.Valor ?? 0)
+        };
+      })
+    }));
+
+    return { itens, erroParse: null };
+  } catch (e) {
+    console.error('Erro no JSON.parse ou no mapeamento:', e);
+    return { itens: [], erroParse: 'Erro ao processar os dados dos resultados.' };
+  }
 });
 
-function mapChartType(tipoApi: string): string {
-  switch (tipoApi?.toLowerCase()) {
-    case 'barras': return 'bar';
-    case 'linha': return 'line';
-    case 'pizza': return 'pie';
-    case 'funil': return 'funil';
-    default: return 'bar';
-  }
-}
+const resultadosParseados = computed(() => parseResultado.value.itens);
+const erroExibicao = computed(() => erroLocal.value || erroStore.value || parseResultado.value.erroParse);
 
 onMounted(async () => {
   const id = route.params.id;
   if (!id || Array.isArray(id)) {
-    erro.value = "ID da análise inválido.";
-    carregando.value = false;
+    erroLocal.value = 'ID da análise inválido.';
     return;
   }
 
-  try {
-    const url = `${API_BASE_URL}/analise/historico/${id}`;
-    const response = await axios.get(url);
-    analise.value = response.data;
-  } catch (e: any) {
-    erro.value = "Análise não encontrada ou erro ao buscar os dados.";
-    console.error(e);
-  } finally {
-    carregando.value = false;
-  }
+  erroLocal.value = null;
+  await analiseStore.obterAnalisePorId(id);
 });
 </script>
 
@@ -82,7 +79,6 @@ onMounted(async () => {
     <NavBar />
 
     <main class="flex-grow container mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
-      <!-- Botão Voltar -->
       <div class="mb-5">
         <RouterLink
           to="/historico"
@@ -95,7 +91,6 @@ onMounted(async () => {
         </RouterLink>
       </div>
 
-      <!-- Estado de Carregamento -->
       <div v-if="carregando" class="flex flex-col items-center justify-center py-16 text-center">
         <svg class="animate-spin h-8 w-8 text-blue-600 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -104,15 +99,12 @@ onMounted(async () => {
         <p class="text-sm sm:text-base text-gray-500">Carregando detalhes da análise...</p>
       </div>
 
-      <!-- Estado de Erro -->
-      <div v-else-if="erro" class="p-5 sm:p-6 bg-red-50 border border-red-200 text-red-800 rounded-xl shadow-sm">
+      <div v-else-if="erroExibicao" class="p-5 sm:p-6 bg-red-50 border border-red-200 text-red-800 rounded-xl shadow-sm">
         <h3 class="font-bold text-base sm:text-lg">Ocorreu um Erro</h3>
-        <p class="mt-1 text-sm sm:text-base">{{ erro }}</p>
+        <p class="mt-1 text-sm sm:text-base">{{ erroExibicao }}</p>
       </div>
 
-      <!-- Detalhes e Gráficos -->
       <div v-else-if="analise">
-        <!-- Cabeçalho do Relatório -->
         <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
           <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
@@ -125,7 +117,6 @@ onMounted(async () => {
           </p>
         </div>
 
-        <!-- Barra de Controles: Título da Seção e Alternador de Layout -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center">
             <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,7 +133,7 @@ onMounted(async () => {
               :class="[
                 'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
                 modoVisualizacao === 'grade'
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               ]"
             >
@@ -157,7 +148,7 @@ onMounted(async () => {
               :class="[
                 'flex items-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors',
                 modoVisualizacao === 'lista'
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               ]"
             >
@@ -169,11 +160,10 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- Grade ou Lista de Gráficos -->
         <div
           :class="[
             modoVisualizacao === 'grade'
-              ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6'
+              ? 'grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6'
               : 'space-y-6 sm:space-y-8'
           ]"
         >
@@ -183,8 +173,8 @@ onMounted(async () => {
             :class="[
               'p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200/90 transition-shadow hover:shadow-md',
               modoVisualizacao === 'grade' && mapChartType(resultado.tipoGrafico) === 'line'
-                ? 'lg:col-span-2'
-                : 'lg:col-span-1'
+                ? 'xl:col-span-2'
+                : 'xl:col-span-1'
             ]"
           >
             <GraficoAnalise

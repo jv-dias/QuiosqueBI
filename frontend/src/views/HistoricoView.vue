@@ -88,7 +88,7 @@ onMounted(() => {
                 v-model="termoBusca"
                 type="text"
                 placeholder="Buscar pelo objetivo da análise..."
-                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all shadow-xs"
+                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all shadow-sm"
               />
             </div>
 
@@ -97,7 +97,7 @@ onMounted(() => {
               <select
                 id="ordenacao"
                 v-model="ordenacao"
-                class="border border-gray-300 rounded-lg py-1.5 px-3 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all shadow-xs"
+                class="border border-gray-300 rounded-lg py-1.5 px-3 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all shadow-sm"
               >
                 <option value="recente">Mais recentes primeiro</option>
                 <option value="antiga">Mais antigas primeiro</option>

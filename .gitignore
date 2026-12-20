@@ -1,0 +1,18 @@
+# Configurações de editores/IDEs
+.idea/
+**/.idea/
+.vscode/
+*.iml
+
+# Arquivos de ambiente locais
+.env
+.env.*
+!.env.example
+
+# AI Agent Rules & Configuration
+[Aa]gents.md
+.agents/
+
+# Dependências e builds
+node_modules/
+dist/

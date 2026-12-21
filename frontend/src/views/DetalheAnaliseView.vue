@@ -6,18 +6,7 @@ import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
 import { useAnaliseStore, type ResultadoGrafico } from '@/stores/analiseStore';
-import { mapChartType } from '@/utils/chartUtils';
-
-interface PontoGraficoApi {
-  Categoria?: string | number | null;
-  Valor?: number;
-}
-
-interface ResultadoGraficoApi {
-  Titulo?: string;
-  TipoGrafico?: string;
-  Dados?: PontoGraficoApi[];
-}
+import { ehGraficoLarguraTotal, mapChartType, normalizarListaResultados } from '@/utils/chartUtils';
 
 const route = useRoute();
 const analiseStore = useAnaliseStore();
@@ -32,27 +21,12 @@ const parseResultado = computed<{ itens: ResultadoGrafico[]; erroParse: string |
   }
 
   try {
-    const lista = JSON.parse(analise.value.resultadosJson) as ResultadoGraficoApi[];
+    const lista: unknown = JSON.parse(analise.value.resultadosJson);
     if (!Array.isArray(lista)) {
       return { itens: [], erroParse: 'Formato inválido dos dados da análise.' };
     }
 
-    const itens: ResultadoGrafico[] = lista.map((resultado) => ({
-      titulo: resultado.Titulo ?? 'Gráfico de Análise',
-      tipoGrafico: resultado.TipoGrafico ?? 'barras',
-      dados: (resultado.Dados ?? []).map((ponto) => {
-        let categoria: string | number = ponto.Categoria ?? '';
-        if (typeof categoria === 'string' && categoria.includes('T')) {
-          categoria = categoria.split('T')[0];
-        }
-        return {
-          categoria,
-          valor: Number(ponto.Valor ?? 0)
-        };
-      })
-    }));
-
-    return { itens, erroParse: null };
+    return { itens: normalizarListaResultados(lista), erroParse: null };
   } catch (e) {
     console.error('Erro no JSON.parse ou no mapeamento:', e);
     return { itens: [], erroParse: 'Erro ao processar os dados dos resultados.' };
@@ -172,7 +146,7 @@ onMounted(async () => {
             :key="index"
             :class="[
               'p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200/90 transition-shadow hover:shadow-md',
-              modoVisualizacao === 'grade' && mapChartType(resultado.tipoGrafico) === 'line'
+              modoVisualizacao === 'grade' && ehGraficoLarguraTotal(resultado.tipoGrafico)
                 ? 'xl:col-span-2'
                 : 'xl:col-span-1'
             ]"
@@ -181,6 +155,7 @@ onMounted(async () => {
               :titulo="resultado.titulo"
               :tipo="mapChartType(resultado.tipoGrafico)"
               :dados="resultado.dados"
+              :metadados="resultado.metadados"
             />
           </div>
         </div>

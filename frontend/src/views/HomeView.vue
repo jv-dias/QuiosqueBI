@@ -80,7 +80,7 @@ const { isAuthenticated } = storeToRefs(authStore);
       <div class="bg-white py-12 sm:py-16">
         <div class="max-w-3xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <p class="text-lg sm:text-2xl font-medium text-gray-900 leading-relaxed italic">
-            "O QuiosqueBI economizou horas de trabalho manual no Excel. O que levava uma tarde inteira para ser feito, agora leva segundos. Simplesmente incrível."
+            "O CuiDados economizou horas de trabalho manual no Excel. O que levava uma tarde inteira para ser feito, agora leva segundos. Simplesmente incrível."
           </p>
           <footer class="mt-6">
             <p class="text-sm sm:text-base font-bold text-blue-600">Mãe do criador do projeto. (FONTE 100% CONFIÁVEL)</p>

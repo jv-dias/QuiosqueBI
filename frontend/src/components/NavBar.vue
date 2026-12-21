@@ -56,8 +56,8 @@ onUnmounted(() => {
         <!-- Logo e Links Desktop -->
         <div class="flex items-center space-x-6 lg:space-x-8">
           <RouterLink to="/" class="flex items-center flex-shrink-0 hover:opacity-85 transition-opacity duration-200">
-            <img src="/src/assets/icon-azul2.webp" alt="QuiosqueBI" class="h-9 w-9 sm:h-11 sm:w-11 object-contain" />
-            <span class="text-lg sm:text-xl font-bold text-gray-800 ml-2.5 tracking-tight">QuiosqueBI</span>
+            <img src="/src/assets/cui-dados-simbolo.webp" alt="CuiDados" class="h-9 w-9 sm:h-11 sm:w-11 object-contain" />
+            <span class="text-lg sm:text-xl font-bold text-gray-800 ml-2.5 tracking-tight">CuiDados</span>
           </RouterLink>
 
           <!-- Links Desktop (md+) -->
@@ -199,7 +199,7 @@ onUnmounted(() => {
             </span>
             <div>
               <p class="text-sm font-semibold text-gray-800">Olá, {{ userFirstName }}</p>
-              <p class="text-xs text-gray-500">Conectado ao QuiosqueBI</p>
+              <p class="text-xs text-gray-500">Conectado ao CuiDados</p>
             </div>
           </div>
 

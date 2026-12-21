@@ -1,17 +1,14 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import axios from 'axios';
+import {
+  normalizarListaResultados,
+  type ItemDadoGrafico,
+  type ResultadoGrafico
+} from '@/utils/chartUtils';
 
-export interface DadosGrafico {
-  categoria: string | number;
-  valor: number;
-}
-
-export interface ResultadoGrafico {
-  titulo: string;
-  tipoGrafico: string;
-  dados: DadosGrafico[];
-}
+export type DadosGrafico = ItemDadoGrafico;
+export type { ResultadoGrafico };
 
 export interface AnaliseSalvaResumo {
   id: number;
@@ -21,7 +18,7 @@ export interface AnaliseSalvaResumo {
 }
 
 interface RespostaUploadAnalise {
-  resultados: ResultadoGrafico[];
+  resultados?: unknown[];
 }
 
 interface ErroApiPayload {
@@ -64,7 +61,7 @@ export const useAnaliseStore = defineStore('analise', () => {
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
-      resultados.value = response.data.resultados ?? [];
+      resultados.value = normalizarListaResultados(response.data.resultados ?? []);
     } catch (e: unknown) {
       erro.value = extrairMensagemErro(e, 'Ocorreu um erro desconhecido.');
       console.error(e);

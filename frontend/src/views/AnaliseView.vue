@@ -6,7 +6,7 @@ import GraficoAnalise from '@/components/charts/GraficoAnalise.vue';
 import NavBar from '@/components/NavBar.vue';
 import Footer from '@/components/Footer.vue';
 import { useAnaliseStore } from '@/stores/analiseStore';
-import { mapChartType } from '@/utils/chartUtils';
+import { ehGraficoLarguraTotal, mapChartType } from '@/utils/chartUtils';
 
 const analiseStore = useAnaliseStore();
 const { resultados, carregando, erro } = storeToRefs(analiseStore);
@@ -114,7 +114,7 @@ const modoVisualizacao = ref<'grade' | 'lista'>('grade');
                   :key="index"
                   :class="[
                     'p-4 sm:p-6 bg-white rounded-xl shadow-sm border border-gray-200/90 transition-shadow hover:shadow-md',
-                    modoVisualizacao === 'grade' && mapChartType(resultado.tipoGrafico) === 'line'
+                    modoVisualizacao === 'grade' && ehGraficoLarguraTotal(resultado.tipoGrafico)
                       ? 'xl:col-span-2'
                       : 'xl:col-span-1'
                   ]"
@@ -122,7 +122,8 @@ const modoVisualizacao = ref<'grade' | 'lista'>('grade');
                   <GraficoAnalise 
                     :titulo="resultado.titulo" 
                     :tipo="mapChartType(resultado.tipoGrafico)"
-                    :dados="resultado.dados" />
+                    :dados="resultado.dados"
+                    :metadados="resultado.metadados" />
                 </div>
               </div>
             </div>

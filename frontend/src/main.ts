@@ -4,25 +4,29 @@ import { createPinia } from 'pinia'
 import ECharts from 'vue-echarts'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
+import { BarChart, BoxplotChart, LineChart, PieChart, ScatterChart } from 'echarts/charts'
 import {
   GridComponent,
   TooltipComponent,
   TitleComponent,
   LegendComponent,
-  DataZoomComponent
+  DataZoomComponent,
+  MarkLineComponent
 } from 'echarts/components'
 
 use([
   CanvasRenderer,
   BarChart,
+  BoxplotChart,
   LineChart,
   PieChart,
+  ScatterChart,
   GridComponent,
   TooltipComponent,
   TitleComponent,
   LegendComponent,
-  DataZoomComponent
+  DataZoomComponent,
+  MarkLineComponent
 ]);
 
 import App from './App.vue'

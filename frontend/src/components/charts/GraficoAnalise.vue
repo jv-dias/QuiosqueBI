@@ -253,7 +253,12 @@ const option = computed<EChartsOption>(() => {
   if (props.tipo === 'boxplot') {
     const grupos = dadosBoxPlot.value;
     const totalGrupos = grupos.length;
-    const precisaSlider = totalGrupos > 8;
+    const precisaSlider = isMobile.value ? totalGrupos > 5 : totalGrupos > 8;
+    const zoomEndBoxPlot = isMobile.value && totalGrupos > 5
+      ? Math.max(20, Math.round((5 / totalGrupos) * 100))
+      : 100;
+    const mapaNPorCategoria = new Map<string, number>();
+    grupos.forEach((g) => mapaNPorCategoria.set(g.categoria, g.n));
 
     const pontosOutliersModerados: [number, number][] = [];
     const pontosOutliersExtremos: [number, number][] = [];
@@ -327,9 +332,11 @@ const option = computed<EChartsOption>(() => {
         left: 'center',
         top: 4,
         textStyle: {
-          fontSize: isMobile.value ? 14 : 15,
+          fontSize: isMobile.value ? 13 : 15,
           fontWeight: 'bold',
-          color: '#1f2937'
+          color: '#1f2937',
+          width: isMobile.value ? 310 : undefined,
+          overflow: isMobile.value ? 'truncate' : 'none'
         }
       },
       legend: {
@@ -385,9 +392,9 @@ const option = computed<EChartsOption>(() => {
       },
       grid: {
         left: isMobile.value ? '6%' : '8%',
-        right: '4%',
+        right: precisaSlider ? '6%' : '4%',
         top: 68,
-        bottom: precisaSlider ? 82 : 58,
+        bottom: precisaSlider ? 86 : 62,
         containLabel: true
       },
       xAxis: {
@@ -395,11 +402,12 @@ const option = computed<EChartsOption>(() => {
         data: grupos.map((g) => g.categoria),
         axisLabel: {
           interval: 0,
+          margin: 10,
           rotate: isMobile.value ? 30 : totalGrupos > 6 ? 18 : 0,
           fontSize: isMobile.value ? 10 : 11,
           lineHeight: 15,
-          formatter: (val: string, idx: number) => {
-            const nGrupo = grupos[idx]?.n ?? 0;
+          formatter: (val: string) => {
+            const nGrupo = mapaNPorCategoria.get(val) ?? 0;
             return `${formatarCategoria(val, true)}\n(n=${nGrupo})`;
           }
         }
@@ -414,8 +422,8 @@ const option = computed<EChartsOption>(() => {
       },
       dataZoom: precisaSlider
         ? [
-            { type: 'inside', start: 0, end: 100 },
-            { type: 'slider', start: 0, end: 100, bottom: 4, height: 20 }
+            { type: 'inside', start: 0, end: zoomEndBoxPlot },
+            { type: 'slider', start: 0, end: zoomEndBoxPlot, bottom: 4, height: 20, showDetail: false }
           ]
         : [],
       series
@@ -432,13 +440,47 @@ const option = computed<EChartsOption>(() => {
       xAxis: number;
       name: string;
       lineStyle: { color: string; type: 'solid' | 'dashed'; width: number };
-      label: { show: boolean; position: 'insideEndTop' | 'insideMiddleTop'; formatter: string; color: string; fontSize: number; fontWeight: 'bold' };
+      label: {
+        show: boolean;
+        position: 'insideEndTop' | 'insideMiddleTop';
+        formatter: string;
+        color: string;
+        fontSize: number;
+        fontWeight: 'bold';
+        backgroundColor: string;
+        borderColor: string;
+        borderWidth: number;
+        borderRadius: number;
+        padding: [number, number];
+        rotate: number;
+      };
     }> = [];
 
     if (meta) {
       const idxMedia = encontrarIndiceBin(bins, meta.media);
       const idxMediana = encontrarIndiceBin(bins, meta.mediana);
       const colidem = Math.abs(idxMedia - idxMediana) <= 1;
+
+      // Mediana (sólida) desenhada primeiro para que a Média (tracejada) permaneça visível quando coincidirem no mesmo bin
+      linhasMarcacao.push({
+        xAxis: idxMediana,
+        name: 'Mediana',
+        lineStyle: { color: '#059669', type: 'solid', width: 2 },
+        label: {
+          show: true,
+          position: colidem ? 'insideMiddleTop' : 'insideEndTop',
+          formatter: `Mediana: ${formatarNumeroPtBr(meta.mediana)}`,
+          color: '#047857',
+          fontSize: 11,
+          fontWeight: 'bold',
+          backgroundColor: 'rgba(255, 255, 255, 0.94)',
+          borderColor: '#059669',
+          borderWidth: 1,
+          borderRadius: 4,
+          padding: [3, 6],
+          rotate: 0
+        }
+      });
 
       linhasMarcacao.push({
         xAxis: idxMedia,
@@ -448,23 +490,15 @@ const option = computed<EChartsOption>(() => {
           show: true,
           position: 'insideEndTop',
           formatter: `Média: ${formatarNumeroPtBr(meta.media)}`,
-          color: '#dc2626',
+          color: '#b91c1c',
           fontSize: 11,
-          fontWeight: 'bold'
-        }
-      });
-
-      linhasMarcacao.push({
-        xAxis: idxMediana,
-        name: 'Mediana',
-        lineStyle: { color: '#059669', type: 'solid', width: 2 },
-        label: {
-          show: true,
-          position: colidem ? 'insideMiddleTop' : 'insideEndTop',
-          formatter: `Mediana: ${formatarNumeroPtBr(meta.mediana)}`,
-          color: '#059669',
-          fontSize: 11,
-          fontWeight: 'bold'
+          fontWeight: 'bold',
+          backgroundColor: 'rgba(255, 255, 255, 0.94)',
+          borderColor: '#dc2626',
+          borderWidth: 1,
+          borderRadius: 4,
+          padding: [3, 6],
+          rotate: 0
         }
       });
     }
@@ -1091,6 +1125,7 @@ const option = computed<EChartsOption>(() => {
       v-if="possuiDadosValidos"
       class="w-full"
       :option="option"
+      :update-options="{ notMerge: true }"
       autoresize
       :style="{ height: alturaGrafico }"
       @click="aoClicarGrafico"

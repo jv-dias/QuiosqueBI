@@ -509,9 +509,11 @@ const option = computed<EChartsOption>(() => {
         left: 'center',
         top: 6,
         textStyle: {
-          fontSize: isMobile.value ? 14 : 15,
+          fontSize: isMobile.value ? 13 : 15,
           fontWeight: 'bold',
-          color: '#1f2937'
+          color: '#1f2937',
+          width: isMobile.value ? 310 : undefined,
+          overflow: isMobile.value ? 'truncate' : 'none'
         }
       },
       tooltip: {
@@ -536,7 +538,7 @@ const option = computed<EChartsOption>(() => {
       grid: {
         left: isMobile.value ? '5%' : '8%',
         right: '4%',
-        top: 56,
+        top: 68,
         bottom: isMobile.value ? 56 : 48,
         containLabel: true
       },
@@ -552,6 +554,7 @@ const option = computed<EChartsOption>(() => {
       yAxis: {
         type: 'value',
         name: 'Frequência',
+        nameGap: 18,
         nameTextStyle: { fontSize: 11, color: '#4b5563' },
         axisLabel: {
           fontSize: isMobile.value ? 11 : 12,
@@ -916,9 +919,11 @@ const option = computed<EChartsOption>(() => {
         left: 'center',
         top: 6,
         textStyle: {
-          fontSize: isMobile.value ? 14 : 15,
+          fontSize: isMobile.value ? 13 : 15,
           fontWeight: 'bold',
-          color: '#1f2937'
+          color: '#1f2937',
+          width: isMobile.value ? 310 : undefined,
+          overflow: isMobile.value ? 'truncate' : 'none'
         }
       },
       tooltip: {
@@ -1001,9 +1006,11 @@ const option = computed<EChartsOption>(() => {
       left: 'center',
       top: 6,
       textStyle: {
-        fontSize: isMobile.value ? 14 : 15,
+        fontSize: isMobile.value ? 13 : 14,
         fontWeight: 'bold',
-        color: '#1f2937'
+        color: '#1f2937',
+        width: isMobile.value ? 300 : 350,
+        overflow: 'truncate'
       }
     },
     tooltip: {

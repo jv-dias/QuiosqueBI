@@ -106,7 +106,7 @@ export function mapChartType(tipoApi?: string | null): TipoGraficoECharts {
 
 export function ehGraficoLarguraTotal(tipoApi?: string | null): boolean {
   const tipo = mapChartType(tipoApi);
-  return tipo === 'line' || tipo === 'boxplot' || tipo === 'pareto';
+  return tipo === 'line' || tipo === 'boxplot' || tipo === 'histograma' || tipo === 'pareto';
 }
 
 /**

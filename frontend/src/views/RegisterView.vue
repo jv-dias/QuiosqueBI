@@ -24,7 +24,7 @@ onMounted(() => {
         <div class="w-full md:w-1/2 p-6 sm:p-10 md:p-12 bg-blue-600 text-white flex flex-col justify-center text-center md:text-left">
           <h2 class="text-2xl sm:text-3xl font-extrabold mb-2 sm:mb-4">Crie sua Conta Gratuita</h2>
           <p class="mb-4 sm:mb-8 text-blue-100 text-sm sm:text-base">
-            Junte-se ao QuiosqueBI e comece a transformar seus dados em decisões inteligentes.
+            Junte-se ao CuiDados e comece a transformar seus dados em decisões inteligentes.
           </p>
           <ul class="hidden md:block space-y-4 text-sm">
             <li class="flex items-start">

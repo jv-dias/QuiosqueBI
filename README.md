@@ -1,4 +1,4 @@
-# QuiosqueBI - Frontend (Vue.js 3)
+# CuiDados - Frontend (Vue.js 3)
 
 ![Vue.js](https://img.shields.io/badge/vuejs-%2335495e.svg?style=for-the-badge&logo=vuedotjs&logoColor=%234FC08D)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
@@ -7,7 +7,7 @@
 ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Azure](https://img.shields.io/badge/azure-%230072C6.svg?style=for-the-badge&logo=microsoftazure&logoColor=white)
 
-Este repositório contém a interface de usuário (UI) para a aplicação **QuiosqueBI**. É uma Single Page Application (SPA) moderna, reativa e responsiva, construída com **Vue.js 3** e **TypeScript**, projetada para oferecer uma experiência de usuário fluida e intuitiva desde o registro até a visualização de análises complexas.
+Este repositório contém a interface de usuário (UI) para a aplicação **CuiDados**. É uma Single Page Application (SPA) moderna, reativa e responsiva, construída com **Vue.js 3** e **TypeScript**, projetada para oferecer uma experiência de usuário fluida e intuitiva desde o registro até a visualização de análises complexas.
 
 <div align="center">
   <a href="https://victorious-dune-05e42d21e.1.azurestaticapps.net" target="_blank">
@@ -19,7 +19,7 @@ Este repositório contém a interface de usuário (UI) para a aplicação **Quio
 
 > ### ⚙️ **Backend API (.NET)**
 > Toda a lógica de negócio, integração com IA e gerenciamento de banco de dados é feita por uma API .NET que está em um repositório separado.
-> **[Acesse o repositório do Backend aqui](https://github.com/jv-dias/QuiosqueBI-Backend)**
+> **[Acesse o repositório do Backend aqui](https://github.com/jv-dias/CuiDados-Backend)**
 
 ---
 
@@ -48,8 +48,8 @@ Para rodar o frontend localmente, você precisará do Node.js (v18+) e de um ger
 
 1.  **Clone o repositório:**
     ```sh
-    git clone [https://github.com/jv-dias/QuiosqueBI.git](https://github.com/jv-dias/QuiosqueBI.git)
-    cd QuiosqueBI
+    git clone [https://github.com/jv-dias/CuiDados.git](https://github.com/jv-dias/CuiDados.git)
+    cd CuiDados
     ```
 
 2.  **Instale as dependências:**
@@ -62,7 +62,7 @@ Para rodar o frontend localmente, você precisará do Node.js (v18+) e de um ger
     ```
     VITE_API_URL=http://localhost:5159/api
     ```
-    *Nota: Garanta que o [backend do QuiosqueBI](https://github.com/jv-dias/QuiosqueBI-Backend) esteja rodando neste endereço.*
+    *Nota: Garanta que o [backend do CuiDados](https://github.com/jv-dias/CuiDados-Backend) esteja rodando neste endereço.*
 
 4.  **Execute o Servidor de Desenvolvimento:**
     ```sh
